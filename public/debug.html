@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UNO Game Debug</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            margin: 0;
+        }
+        .debug-container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: rgba(255,255,255,0.1);
+            padding: 20px;
+            border-radius: 10px;
+        }
+        .status {
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 5px;
+            background: rgba(0,0,0,0.2);
+        }
+        .success { background: rgba(39, 174, 96, 0.3); }
+        .error { background: rgba(231, 76, 60, 0.3); }
+        .info { background: rgba(52, 152, 219, 0.3); }
+        button {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        button:hover {
+            background: #5a6fd8;
+        }
+    </style>
+</head>
+<body>
+    <div class="debug-container">
+        <h1>🎮 UNO Game Debug Console</h1>
+        <div id="status">Initializing...</div>
+        <div id="details"></div>
+        <button onclick="testStep1()">1. Test Socket.IO</button>
+        <button onclick="testStep2()">2. Test Game Logic</button>
+        <button onclick="testStep3()">3. Test UI Manager</button>
+        <button onclick="testStep4()">4. Test Voice Chat</button>
+        <button onclick="testStep5()">5. Test Full App</button>
+        <button onclick="window.location.href='index.html'">Go to Main Game</button>
+    </div>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script>
+        let socket = null;
+        let testResults = [];
+
+        function log(message, type = 'info') {
+            const statusDiv = document.getElementById('status');
+            const detailsDiv = document.getElementById('details');
+            
+            const timestamp = new Date().toLocaleTimeString();
+            const logEntry = `[${timestamp}] ${message}`;
+            
+            statusDiv.innerHTML = `<div class="status ${type}">${logEntry}</div>`;
+            detailsDiv.innerHTML = testResults.join('<br>');
+            
+            testResults.push(`<div class="status ${type}">${logEntry}</div>`);
+        }
+
+        function testStep1() {
+            log('Testing Socket.IO connection...', 'info');
+            
+            try {
+                if (typeof io === 'undefined') {
+                    throw new Error('Socket.IO library not loaded');
+                }
+                
+                socket = io();
+                
+                socket.on('connect', () => {
+                    log('✅ Socket.IO connected successfully!', 'success');
+                });
+                
+                socket.on('connect_error', (error) => {
+                    log(`❌ Socket.IO connection failed: ${error.message}`, 'error');
+                });
+                
+                socket.on('disconnect', () => {
+                    log('⚠️ Socket.IO disconnected', 'info');
+                });
+                
+            } catch (error) {
+                log(`❌ Socket.IO test failed: ${error.message}`, 'error');
+            }
+        }
+
+        function testStep2() {
+            log('Testing Game Logic...', 'info');
+            
+            try {
+                // Test if GameLogic class exists
+                if (typeof GameLogic === 'undefined') {
+                    throw new Error('GameLogic class not loaded');
+                }
+                
+                const gameLogic = new GameLogic();
+                log('✅ Game Logic loaded successfully!', 'success');
+                
+            } catch (error) {
+                log(`❌ Game Logic test failed: ${error.message}`, 'error');
+            }
+        }
+
+        function testStep3() {
+            log('Testing UI Manager...', 'info');
+            
+            try {
+                if (typeof UIManager === 'undefined') {
+                    throw new Error('UIManager class not loaded');
+                }
+                
+                const uiManager = new UIManager();
+                log('✅ UI Manager loaded successfully!', 'success');
+                
+            } catch (error) {
+                log(`❌ UI Manager test failed: ${error.message}`, 'error');
+            }
+        }
+
+        function testStep4() {
+            log('Testing Voice Chat...', 'info');
+            
+            try {
+                if (typeof VoiceChat === 'undefined') {
+                    throw new Error('VoiceChat class not loaded');
+                }
+                
+                log('✅ Voice Chat loaded successfully!', 'success');
+                log('Note: Voice chat requires microphone permission', 'info');
+                
+            } catch (error) {
+                log(`❌ Voice Chat test failed: ${error.message}`, 'error');
+            }
+        }
+
+        function testStep5() {
+            log('Testing Full App...', 'info');
+            
+            try {
+                if (typeof UnoApp === 'undefined') {
+                    throw new Error('UnoApp class not loaded');
+                }
+                
+                log('✅ All components loaded successfully!', 'success');
+                log('Ready to start the game!', 'success');
+                
+            } catch (error) {
+                log(`❌ Full App test failed: ${error.message}`, 'error');
+            }
+        }
+
+        // Auto-run basic tests on page load
+        window.addEventListener('load', () => {
+            log('Debug console loaded. Click buttons to test components.', 'info');
+            
+            // Test if Socket.IO is available
+            if (typeof io !== 'undefined') {
+                log('Socket.IO library detected', 'success');
+            } else {
+                log('Socket.IO library not found', 'error');
+            }
+        });
+    </script>
+    
+    <!-- Load all game scripts -->
+    <script src="js/game.js"></script>
+    <script src="js/ui.js"></script>
+    <script src="js/voice.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>

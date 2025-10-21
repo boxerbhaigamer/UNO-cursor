@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UNO Game - Play with Friends</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div id="app">
+        <!-- Loading Screen -->
+        <div id="loading-screen" class="screen">
+            <div class="loading-container">
+                <div class="uno-logo">
+                    <h1>UNO</h1>
+                    <div class="loading-spinner"></div>
+                </div>
+                <p>Loading game...</p>
+            </div>
+        </div>
+
+        <!-- Main Menu -->
+        <div id="main-menu" class="screen hidden">
+            <div class="menu-container">
+                <div class="uno-logo">
+                    <h1>UNO</h1>
+                    <p>Play with friends online</p>
+                </div>
+                
+                <div class="menu-actions">
+                    <button id="create-room-btn" class="btn btn-primary">
+                        <span class="btn-icon">🏠</span>
+                        Create Room
+                    </button>
+                    <button id="join-room-btn" class="btn btn-secondary">
+                        <span class="btn-icon">🚪</span>
+                        Join Room
+                    </button>
+                    <button id="quick-match-btn" class="btn btn-accent">
+                        <span class="btn-icon">⚡</span>
+                        Quick Match
+                    </button>
+                </div>
+
+                <div class="public-rooms">
+                    <h3>Public Rooms</h3>
+                    <div id="public-rooms-list" class="rooms-list">
+                        <!-- Public rooms will be populated here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Create Room Modal -->
+        <div id="create-room-modal" class="modal hidden">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2>Create Room</h2>
+                    <button class="close-btn">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label for="room-name">Room Name</label>
+                        <input type="text" id="room-name" placeholder="Enter room name">
+                    </div>
+                    <div class="form-group">
+                        <label for="max-players">Max Players</label>
+                        <select id="max-players">
+                            <option value="2">2 Players</option>
+                            <option value="3">3 Players</option>
+                            <option value="4" selected>4 Players</option>
+                            <option value="5">5 Players</option>
+                            <option value="6">6 Players</option>
+                            <option value="7">7 Players</option>
+                            <option value="8">8 Players</option>
+                            <option value="9">9 Players</option>
+                            <option value="10">10 Players</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="game-mode">Game Mode</label>
+                        <select id="game-mode">
+                            <option value="classic">Classic UNO</option>
+                            <option value="reverse">UNO Reverse</option>
+                            <option value="mercy">UNO Mercy</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="private-room">
+                            <span class="checkmark"></span>
+                            Private Room
+                        </label>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button id="create-room-confirm" class="btn btn-primary">Create Room</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Join Room Modal -->
+        <div id="join-room-modal" class="modal hidden">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2>Join Room</h2>
+                    <button class="close-btn">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label for="room-code">Room Code</label>
+                        <input type="text" id="room-code" placeholder="Enter room code" maxlength="8">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button id="join-room-confirm" class="btn btn-primary">Join Room</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Player Setup Modal -->
+        <div id="player-setup-modal" class="modal hidden">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2>Join Game</h2>
+                </div>
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label for="player-name">Your Name</label>
+                        <input type="text" id="player-name" placeholder="Enter your name" maxlength="20">
+                    </div>
+                    <div class="form-group">
+                        <label for="player-avatar">Choose Avatar</label>
+                        <div class="avatar-selection">
+                            <div class="avatar-option selected" data-avatar="🎮">🎮</div>
+                            <div class="avatar-option" data-avatar="😀">😀</div>
+                            <div class="avatar-option" data-avatar="🤖">🤖</div>
+                            <div class="avatar-option" data-avatar="👑">👑</div>
+                            <div class="avatar-option" data-avatar="🎯">🎯</div>
+                            <div class="avatar-option" data-avatar="🚀">🚀</div>
+                            <div class="avatar-option" data-avatar="⭐">⭐</div>
+                            <div class="avatar-option" data-avatar="🔥">🔥</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button id="join-game-btn" class="btn btn-primary">Join Game</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Lobby Screen -->
+        <div id="lobby-screen" class="screen hidden">
+            <div class="lobby-container">
+                <div class="lobby-header">
+                    <div class="room-info">
+                        <h2 id="room-name-display">Room Name</h2>
+                        <p id="room-code-display">Code: ABC123</p>
+                    </div>
+                    <button id="leave-room-btn" class="btn btn-danger">Leave Room</button>
+                </div>
+
+                <div class="game-settings">
+                    <div class="setting-item">
+                        <label>Game Mode:</label>
+                        <span id="game-mode-display">Classic UNO</span>
+                    </div>
+                    <div class="setting-item">
+                        <label>Max Players:</label>
+                        <span id="max-players-display">4</span>
+                    </div>
+                </div>
+
+                <div class="players-section">
+                    <h3>Players (<span id="player-count">0</span>/<span id="max-player-count">4</span>)</h3>
+                    <div id="players-list" class="players-list">
+                        <!-- Players will be populated here -->
+                    </div>
+                </div>
+
+                <div class="lobby-actions">
+                    <button id="toggle-ready-btn" class="btn btn-secondary">Ready</button>
+                    <button id="start-game-btn" class="btn btn-primary" disabled>Start Game</button>
+                </div>
+
+                <div class="chat-section">
+                    <div id="chat-messages" class="chat-messages"></div>
+                    <div class="chat-input">
+                        <input type="text" id="chat-input" placeholder="Type a message...">
+                        <button id="send-message-btn">Send</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Game Screen -->
+        <div id="game-screen" class="screen hidden">
+            <div class="game-container">
+                <!-- Game Header -->
+                <div class="game-header">
+                    <div class="game-info">
+                        <span id="current-player-name">Player 1's Turn</span>
+                        <span id="turn-timer">30s</span>
+                    </div>
+                    <div class="game-actions">
+                        <button id="voice-toggle" class="btn btn-icon">🎤</button>
+                        <button id="settings-btn" class="btn btn-icon">⚙️</button>
+                    </div>
+                </div>
+
+                <!-- Game Table -->
+                <div class="game-table">
+                    <!-- Players around the table -->
+                    <div id="players-around-table" class="players-around-table">
+                        <!-- Players will be positioned around the table -->
+                    </div>
+
+                    <!-- Center of table -->
+                    <div class="table-center">
+                        <!-- Draw pile -->
+                        <div class="draw-pile" id="draw-pile">
+                            <div class="card back-card"></div>
+                            <span class="pile-count">52</span>
+                        </div>
+
+                        <!-- Discard pile -->
+                        <div class="discard-pile" id="discard-pile">
+                            <!-- Top card will be displayed here -->
+                        </div>
+
+                        <!-- Game status -->
+                        <div class="game-status">
+                            <div id="game-message" class="game-message"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Player's hand -->
+                <div class="player-hand" id="player-hand">
+                    <!-- Player's cards will be displayed here -->
+                </div>
+
+                <!-- Game controls -->
+                <div class="game-controls">
+                    <button id="draw-card-btn" class="btn btn-secondary">Draw Card</button>
+                    <button id="call-uno-btn" class="btn btn-warning">Call UNO!</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Voice Chat Overlay -->
+        <div id="voice-chat-overlay" class="voice-overlay hidden">
+            <div class="voice-participants">
+                <!-- Voice participants will be shown here -->
+            </div>
+            <div class="voice-controls">
+                <button id="mute-btn" class="btn btn-icon">🔇</button>
+                <button id="push-to-talk-btn" class="btn btn-icon">🎤</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script src="js/game.js"></script>
+    <script src="js/ui.js"></script>
+    <script src="js/voice.js"></script>
+    <script>
+        // Simple initialization that works
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('DOM loaded, starting app...');
+            
+            // Show loading for 2 seconds, then main menu
+            setTimeout(function() {
+                console.log('Showing main menu...');
+                document.getElementById('loading-screen').classList.add('hidden');
+                document.getElementById('main-menu').classList.remove('hidden');
+                
+                // Set up basic functionality
+                setupBasicFunctionality();
+            }, 2000);
+        });
+        
+        // Socket.IO connection
+        let socket = null;
+        
+        function initializeSocket() {
+            if (typeof io !== 'undefined') {
+                socket = io();
+                
+                socket.on('connect', function() {
+                    console.log('Connected to server');
+                });
+                
+                socket.on('joined-room', function(data) {
+                    console.log('Joined room:', data);
+                    showLobby(data.room, data.player);
+                });
+                
+                socket.on('player-joined', function(data) {
+                    console.log('Player joined:', data);
+                    updateLobbyPlayers(data.room);
+                });
+                
+                socket.on('player-left', function(data) {
+                    console.log('Player left:', data);
+                    updateLobbyPlayers(data.room);
+                });
+                
+                socket.on('player-ready-changed', function(data) {
+                    console.log('Player ready changed:', data);
+                    updateLobbyPlayers(data.room);
+                });
+                
+                socket.on('game-started', function(gameState) {
+                    console.log('Game started:', gameState);
+                    showGameScreen(gameState);
+                });
+                
+                socket.on('card-played', function(data) {
+                    console.log('Card played:', data);
+                    window.gameState = data.gameState;
+                    updateGameUI();
+                });
+                
+                socket.on('card-drawn', function(data) {
+                    console.log('Card drawn:', data);
+                    window.gameState = data.gameState;
+                    updateGameUI();
+                });
+                
+                socket.on('error', function(data) {
+                    alert('Error: ' + data.message);
+                });
+            }
+        }
+        
+        function joinRoomWithPlayer(roomId, playerName, avatar) {
+            if (socket) {
+                socket.emit('join-room', {
+                    roomId: roomId,
+                    playerName: playerName,
+                    avatar: avatar
+                });
+            } else {
+                alert('Not connected to server');
+            }
+        }
+        
+        function showLobby(room, player) {
+            document.getElementById('player-setup-modal').classList.add('hidden');
+            document.getElementById('lobby-screen').classList.remove('hidden');
+            
+            // Update room info
+            document.getElementById('room-name-display').textContent = room.name;
+            document.getElementById('room-code-display').textContent = 'Code: ' + room.id;
+            document.getElementById('game-mode-display').textContent = getGameModeName(room.gameMode);
+            document.getElementById('max-player-count').textContent = room.maxPlayers;
+            
+            window.currentRoom = room;
+            window.currentPlayer = player;
+            
+            updateLobbyPlayers(room);
+        }
+        
+        function updateLobbyPlayers(room) {
+            const playersList = document.getElementById('players-list');
+            const playerCount = document.getElementById('player-count');
+            
+            playersList.innerHTML = '';
+            playerCount.textContent = room.players.length;
+            
+            room.players.forEach(function(player) {
+                const playerCard = document.createElement('div');
+                playerCard.className = 'player-card';
+                if (player.isReady) playerCard.classList.add('ready');
+                if (player.isHost) playerCard.classList.add('host');
+                
+                playerCard.innerHTML = `
+                    <div class="player-avatar">${player.avatar}</div>
+                    <div class="player-info">
+                        <div class="player-name">${player.name} ${player.isHost ? '(Host)' : ''}</div>
+                        <div class="player-status">${player.isReady ? 'Ready' : 'Not Ready'}</div>
+                    </div>
+                `;
+                
+                playersList.appendChild(playerCard);
+            });
+            
+            // Update ready button
+            const readyBtn = document.getElementById('toggle-ready-btn');
+            if (window.currentPlayer) {
+                readyBtn.textContent = window.currentPlayer.isReady ? 'Not Ready' : 'Ready';
+            }
+            
+            // Update start button
+            const startBtn = document.getElementById('start-game-btn');
+            const allReady = room.players.every(p => p.isReady);
+            const canStart = window.currentPlayer && window.currentPlayer.isHost && allReady && room.players.length >= 2;
+            startBtn.disabled = !canStart;
+        }
+        
+        function getGameModeName(mode) {
+            const modes = {
+                'classic': 'Classic UNO',
+                'reverse': 'UNO Reverse',
+                'mercy': 'UNO Mercy'
+            };
+            return modes[mode] || mode;
+        }
+        
+        function showGameScreen(gameState) {
+            document.getElementById('lobby-screen').classList.add('hidden');
+            document.getElementById('game-screen').classList.remove('hidden');
+            
+            window.gameState = gameState;
+            updateGameUI();
+        }
+        
+        function updateGameUI() {
+            if (!window.gameState) return;
+            
+            const currentPlayer = window.gameState.players[window.gameState.currentPlayer];
+            document.getElementById('current-player-name').textContent = currentPlayer.name + "'s Turn";
+            
+            // Update discard pile
+            updateDiscardPile();
+            
+            // Update player hands
+            updatePlayerHands();
+            
+            // Update draw pile count
+            document.querySelector('.pile-count').textContent = window.gameState.deck.length;
+        }
+        
+        function updateDiscardPile() {
+            const discardPile = document.getElementById('discard-pile');
+            const topCard = window.gameState.discardPile[window.gameState.discardPile.length - 1];
+            
+            discardPile.innerHTML = '';
+            if (topCard) {
+                const cardElement = createCardElement(topCard);
+                discardPile.appendChild(cardElement);
+            }
+        }
+        
+        function updatePlayerHands() {
+            const playerHand = document.getElementById('player-hand');
+            playerHand.innerHTML = '';
+            
+            // Find current player's hand
+            const currentPlayer = window.gameState.players.find(p => p.id === socket.id);
+            if (currentPlayer) {
+                currentPlayer.hand.forEach(function(card) {
+                    const cardElement = createCardElement(card);
+                    cardElement.addEventListener('click', function() {
+                        playCard(card);
+                    });
+                    playerHand.appendChild(cardElement);
+                });
+            }
+        }
+        
+        function createCardElement(card) {
+            const cardDiv = document.createElement('div');
+            cardDiv.className = 'card ' + (card.color || 'wild');
+            
+            const content = document.createElement('div');
+            content.className = 'card-content';
+            
+            if (card.type === 'number') {
+                content.innerHTML = '<div class="card-number">' + card.value + '</div>';
+            } else if (card.type === 'skip') {
+                content.innerHTML = '<div class="card-symbol">⛔</div>';
+            } else if (card.type === 'reverse') {
+                content.innerHTML = '<div class="card-symbol">🔄</div>';
+            } else if (card.type === 'draw2') {
+                content.innerHTML = '<div class="card-symbol">+2</div>';
+            } else if (card.type === 'wild') {
+                content.innerHTML = '<div class="card-symbol">🌈</div>';
+            } else if (card.type === 'wild4') {
+                content.innerHTML = '<div class="card-symbol">+4</div>';
+            }
+            
+            cardDiv.appendChild(content);
+            return cardDiv;
+        }
+        
+        function playCard(card) {
+            if (socket) {
+                socket.emit('play-card', { card: card });
+            }
+        }
+        
+        function drawCard() {
+            if (socket) {
+                socket.emit('draw-card');
+            }
+        }
+        
+        function setupBasicFunctionality() {
+            // Initialize socket connection
+            initializeSocket();
+            // Create Room button
+            document.getElementById('create-room-btn').addEventListener('click', function() {
+                document.getElementById('create-room-modal').classList.remove('hidden');
+            });
+            
+            // Join Room button
+            document.getElementById('join-room-btn').addEventListener('click', function() {
+                document.getElementById('join-room-modal').classList.remove('hidden');
+            });
+            
+            // Quick Match button
+            document.getElementById('quick-match-btn').addEventListener('click', function() {
+                alert('Quick match feature coming soon!');
+            });
+            
+            // Modal close buttons
+            document.querySelectorAll('.close-btn').forEach(function(btn) {
+                btn.addEventListener('click', function() {
+                    btn.closest('.modal').classList.add('hidden');
+                });
+            });
+            
+            // Create room form
+            document.getElementById('create-room-confirm').addEventListener('click', function() {
+                const roomName = document.getElementById('room-name').value || 'My Room';
+                const maxPlayers = document.getElementById('max-players').value;
+                
+                fetch('/api/rooms', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        roomName: roomName,
+                        maxPlayers: parseInt(maxPlayers),
+                        gameMode: 'classic',
+                        isPrivate: false
+                    })
+                })
+                .then(response => response.json())
+                .then(data => {
+                    alert('Room created! Code: ' + data.roomId);
+                    document.getElementById('create-room-modal').classList.add('hidden');
+                })
+                .catch(error => {
+                    alert('Failed to create room: ' + error.message);
+                });
+            });
+            
+            // Join room form
+            document.getElementById('join-room-confirm').addEventListener('click', function() {
+                const roomCode = document.getElementById('room-code').value;
+                if (!roomCode) {
+                    alert('Please enter a room code');
+                    return;
+                }
+                
+                // Show player setup modal
+                document.getElementById('join-room-modal').classList.add('hidden');
+                document.getElementById('player-setup-modal').classList.remove('hidden');
+                window.pendingRoomId = roomCode;
+            });
+            
+            // Player setup
+            document.getElementById('join-game-btn').addEventListener('click', function() {
+                const playerName = document.getElementById('player-name').value;
+                if (!playerName) {
+                    alert('Please enter your name');
+                    return;
+                }
+                
+                const avatar = document.querySelector('.avatar-option.selected')?.dataset.avatar || '🎮';
+                
+                // Join the room
+                joinRoomWithPlayer(window.pendingRoomId, playerName, avatar);
+            });
+            
+            // Avatar selection
+            document.querySelectorAll('.avatar-option').forEach(function(option) {
+                option.addEventListener('click', function() {
+                    document.querySelectorAll('.avatar-option').forEach(o => o.classList.remove('selected'));
+                    this.classList.add('selected');
+                });
+            });
+            
+            // Lobby controls
+            document.getElementById('leave-room-btn').addEventListener('click', function() {
+                if (socket) {
+                    socket.emit('leave-room');
+                }
+                document.getElementById('lobby-screen').classList.add('hidden');
+                document.getElementById('main-menu').classList.remove('hidden');
+            });
+            
+            document.getElementById('toggle-ready-btn').addEventListener('click', function() {
+                if (socket) {
+                    socket.emit('toggle-ready');
+                }
+            });
+            
+            document.getElementById('start-game-btn').addEventListener('click', function() {
+                if (socket) {
+                    socket.emit('start-game');
+                }
+            });
+            
+            // Game controls
+            document.getElementById('draw-card-btn').addEventListener('click', function() {
+                drawCard();
+            });
+            
+            document.getElementById('call-uno-btn').addEventListener('click', function() {
+                alert('UNO!');
+            });
+            
+            // Chat functionality
+            document.getElementById('send-message-btn').addEventListener('click', function() {
+                sendChatMessage();
+            });
+            
+            document.getElementById('chat-input').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    sendChatMessage();
+                }
+            });
+        }
+        
+        function sendChatMessage() {
+            const input = document.getElementById('chat-input');
+            const message = input.value.trim();
+            if (message && socket) {
+                socket.emit('chat-message', { message: message });
+                input.value = '';
+            }
+        }
+        
+        // Handle chat messages
+        if (typeof socket !== 'undefined' && socket) {
+            socket.on('chat-message', function(data) {
+                const chatMessages = document.getElementById('chat-messages');
+                const messageDiv = document.createElement('div');
+                messageDiv.className = 'chat-message';
+                messageDiv.innerHTML = '<span class="player">' + data.player + ':</span> ' + data.message;
+                chatMessages.appendChild(messageDiv);
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+            });
+        }
+    </script>
+    <script src="js/app.js"></script>
+</body>
+</html>
